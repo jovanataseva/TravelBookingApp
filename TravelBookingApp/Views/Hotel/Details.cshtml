@@ -1,0 +1,160 @@
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@model TravelBookingApp.Models.Hotel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        @if (ViewBag.Source == "HotelIndex")
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Back to Hotels
+            </a>
+        }
+        else if (ViewBag.Source == "TripDetails")
+        {
+            <a asp-controller="Trip" asp-action="Details" asp-route-id="@ViewBag.TripId" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Back to Trip Details
+            </a>
+        }
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-edit me-1"></i>Edit
+                </a>
+            </div>
+        }
+    </div>
+    
+    <div class="card border-0 shadow mb-4">
+        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/default.jpg" : Model.ImageUrl)" class="card-img-top" alt="@Model.Name" style="height: 350px; object-fit: cover" />
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-warning text-dark fs-6 mb-2">
+                        @for (int i = 0; i < (int)Model.Stars; i++)
+                        {
+                            <i class="fas fa-star"></i>
+                        }
+                    </span>
+                    <h2 class="fw-bold">@Model.Name</h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-map-marker-alt text-danger me-1"></i>@Model.Address
+                    </p>
+                </div>
+                <div class="text-end">
+                    <div class="fs-2 fw-bold text-primary">$@Model.PricePerNight.ToString("N0")</div>
+                    <small class="text-muted">per night</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="text-center border-0 shadow-sm h-100 p-3">
+                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                <small class="text-muted">Rating</small>
+                <div class="fw-bold">@((int)Model.Stars) / 5</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm h-100 p-3">
+                <i class="fas fa-map-marker-alt fa-2x text-danger mb-2"></i>
+                <small class="text-muted">Destination</small>
+                <div class="fw-bold">@Model.Destination.City, @Model.Destination.Country</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm h-100 p-3">
+                <i class="fas fa-concierge-bell fa-2x text-primary mb-2"></i>
+                <small class="text-muted">Amenities</small>
+                <div class="fw-bold">@Model.AmenitiesList.Count available</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold fs-5">
+                    <i class="fas fa-info-circle me-2 text-primary"></i>About This Hotel
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@Model.Description</p>
+                </div>
+            </div>
+            
+            @if (Model.AmenitiesList.Any())
+            {
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold fs-5">
+                        <i class="fas fa-concierge-bell me-2 text-primary"></i>Amenities
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var amenity in Model.AmenitiesList)
+                            {
+                                <span class="badge bg-light text-dark broder px-3 py-2">
+                                    <i class="@AmenityIcon(amenity) me-2 text-primary"></i>
+                                    @AmenityLabel(amenity)
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body text-center p-4">
+                    <div class="fs-2 fw-bold">$@Model.PricePerNight.ToString("N0")</div>
+                    <small class="text-white-50">per night</small>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <hr class="border-white-50"/>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light w-100 fw-bold">
+                            <i class="fas fa-edit me-2"></i>Edit Hotel
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions{
+    string AmenityLabel(HotelAmenity amenity) => amenity switch
+    {
+        HotelAmenity.FreeWiFi => "Free WiFi",
+        HotelAmenity.SwimmingPool => "Swimming Pool",
+        HotelAmenity.Spa => "Spa",
+        HotelAmenity.Gym => "Gym",
+        HotelAmenity.Restaurant => "Restaurant",
+        HotelAmenity.Bar => "Bar",
+        HotelAmenity.RoomService => "Room Service",
+        HotelAmenity.FreeParking => "Free Parking",
+        HotelAmenity.AirContitioning => "Air Contitioning",
+        HotelAmenity.BeachAccess => "Beach Access",
+        _ => amenity.ToString()
+    };
+
+    string AmenityIcon(HotelAmenity amenity) => amenity switch
+    {
+        HotelAmenity.FreeWiFi => "fas fa-wifi",
+        HotelAmenity.SwimmingPool => "fas fa-swimming-pool",
+        HotelAmenity.Spa => "fas fa-spa",
+        HotelAmenity.Gym => "fas fa-dumbbell",
+        HotelAmenity.Restaurant => "fas fa-utensils",
+        HotelAmenity.Bar => "fas fa-glass-martini-alt",
+        HotelAmenity.RoomService => "fas fa-concierge-bell",
+        HotelAmenity.FreeParking => "fas fa-parking",
+        HotelAmenity.AirContitioning => "fas fa-snowflake",
+        HotelAmenity.BeachAccess => "fas fa-umbrella-beach",
+        _ => amenity.ToString()
+    };
+}

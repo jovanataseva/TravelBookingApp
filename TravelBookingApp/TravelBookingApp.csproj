@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>aspnet-TravelBookingApp-069ccc8b-dda0-40fd-9091-633741ac6eba</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Update="app.db" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.7"/>
+        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.7"/>
+        <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.7"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.7"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.9" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.7"/>
+        <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Views\DailyPlan\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\DailyPlan\Delete.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\DailyPlan\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\DailyPlan\Edit.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\DailyPlan\Index.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Review\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Review\Delete.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Review\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Review\Edit.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Review\Index.cshtml" />
+    </ItemGroup>
+
+</Project>

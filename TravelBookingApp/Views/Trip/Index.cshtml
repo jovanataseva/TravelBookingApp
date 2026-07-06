@@ -1,0 +1,144 @@
+@model IEnumerable<TravelBookingApp.Models.Trip>
+
+@{
+    ViewData["Title"] = "Trips";
+    var filteredDestination = ViewBag.FilteredDestination as TravelBookingApp.Models.Destination;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            @if (filteredDestination != null)
+            {
+                <h2 class="fw-bold mb-0">
+                    <i class="fas fa-plane me-2 text-primary"></i>Trips to @filteredDestination.City, @filteredDestination.Country
+                </h2>
+                <a asp-action="Index" class="badge bg-secondary text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i>View all Trips
+                </a>
+            }
+            else
+            {
+                <h2 class="fw-bold mb-0">
+                    <i class="fas fa-plane me-2 text-primary"></i>All Trips
+                </h2>
+            }
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add Trip
+            </a>
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            @if (filteredDestination != null)
+            {
+                <input type="hidden" name="destinationId" value="@filteredDestination.Id" />
+            }
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Search</label>
+                    <input type="text" name="search" value="@ViewBag.search" class="form-control" placeholder="Search trips..."/>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Category</label>
+                    <select name="categoryId" class="form-select" asp-items="@ViewBag.Categories">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Min Price ($)</label>
+                    <input type="number" name="minPrice" value="@ViewBag.minPrice" class="form-control" placeholder="0" min="0"/>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Max Price ($)</label>
+                    <input type="number" name="maxPrice" value="@ViewBag.maxPrice" class="form-control" placeholder="99999" min="0"/>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Departure From</label>
+                    <input type="date" name="departureDate" value="@ViewBag.departureDate" class="form-control"/>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(ViewBag.search as string) || ViewBag.categoryId != null || ViewBag.minPrice != null || ViewBag.maxPrice != null || ViewBag.departureDate != null)
+            {
+                <div class="mt-2">
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Clear Filters
+                    </a>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No trips found matching your criteria.</h5>
+        <a asp-action="Index" class="btn btn-outline-primary mt-2">View All Trips</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var trip in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <img src="@(string.IsNullOrEmpty(trip.ImageUrl) ? "/images/default.jpg" : trip.ImageUrl)" class="card-img-top" alt="@trip.Title" style="height:200px; object-fit: cover" />
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-primary">@trip.TripCategory?.Name</span>
+                            @if (trip.IsSoldOut)
+                            {
+                                <span class="badge bg-danger">Sold Out</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@trip.AvailableSeats spots left</span>
+                            }
+                        </div>
+                        <h5 class="card-title fw-bold">@trip.Title</h5>
+                        <p class="card-text text-muted small">@(trip.Description.Length > 90 ? trip.Description[..90] + "..." : trip.Description)</p>
+                        <div class="d-flex gap-3 text-muted small mb-1">
+                            <span><i class="fas fa-calendar me-1"></i>@trip.DepartureDate.ToString("dd MMMM yyyy")</span>
+                            <span><i class="fas fa-clock me-1"></i>@trip.DurationDays days</span>
+                        </div>
+                        @if (trip.Reviews.Any())
+                        {
+                            <div class="text-muted small">
+                                <i class="fas fa-star text-warning me-1"></i>@trip.AverageRating.ToString("F1") (@trip.Reviews.Count reviews)
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold text-primary">$@trip.Price.ToString("N0")</span>
+                        <div class="d-flex gap-1">
+                            <a asp-action="Details" asp-route-id="@trip.Id" class="btn btn-primary btn-sm">Details</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@trip.Id" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@trip.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this trip?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+

@@ -1,0 +1,14 @@
+﻿# Build folders
+bin/
+obj/
+
+# Rider / IntelliJ
+.idea/
+
+# User-specific files
+*.user
+*.suo
+
+# SQLite temporary files
+*.db-shm
+*.db-wal

@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    var featuredTrips = ViewBag.FeaturedTrips as List<TravelBookingApp.Models.Trip>;
+    var featuredDestinations = ViewBag.FeaturedDestinations as List<TravelBookingApp.Models.Destination>;
+    var categories = ViewBag.Categories as List<TravelBookingApp.Models.TripCategory>;
+}
+
+<div class="bg-primary text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-plane me-3"></i>Discover the World
+        </h1>
+        <p class="lead mb-4">Find your perfect trip and create unforgettable memories</p>
+        <a asp-controller="Trip" asp-action="Index" class="btn btn-light btn-lg px-5">
+            <i class="fas fa-search me-2"></i>Explore Trips
+        </a>
+    </div> 
+</div>
+
+<div class="container mb-5">
+    <h2 class="text-center fw-bold mb-4">Browse by Category</h2>
+    <div class="row g-3 justify-content-center">
+        @if (categories != null)
+        {
+            @foreach (var category in categories)
+            {
+                <div class="col-md-3">
+                    <a asp-controller="Trip" asp-action="Index" asp-route-categoryId="@category.Id" class="text-decoration-none">
+                        <div class="card text-center h-100 shadow-sm border-0 p-3">
+                            <i class="fas @category.IconClass fa-2x @category.ColorClass mb-2"></i>
+                            <h6 class="fw-bold text-dark">@category.Name</h6>
+                            <small class="text-muted">@category.Trips.Count trips</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Featured Trips</h2>
+        <a asp-controller="Trip" asp-action="Index" class="btn btn-outline-primary">
+            View All <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        @if (featuredTrips != null && featuredTrips.Any())
+        {
+            @foreach (var trip in featuredTrips)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img src="@(string.IsNullOrEmpty(trip.ImageUrl) ? "/images/default.jpg" : trip.ImageUrl)" class="card-img-top" alt="@trip.Title" style="height: 200px; object-fit: cover;"/>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary">@trip.TripCategory?.Name</span>
+                                @if (trip.IsSoldOut)
+                                {
+                                    <span class="badge bg-danger">Sold Out</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">@trip.AvailableSeats spots left</span>
+                                }
+                            </div>
+                            <h5 class="card-title fw-bold">@trip.Title</h5>
+                            <p class="card-text text-muted small">
+                                @(trip.Description.Length > 100 ? trip.Description[..100] + "..." : trip.Description)
+                            </p>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-star text-warning me-1"></i>
+                                <small class="text-muted">
+                                    @(trip.AverageRating > 0 ? trip.AverageRating.ToString("F1") : "No reviews yet")
+                                </small>
+                            </div>
+                            <div class="d-flex align-items-center text-muted small mb-1">
+                                <i class="fas fa-calendar me-2"></i>
+                                @trip.DepartureDate.ToString("dd/MM/yyyy")
+                            </div>
+                            <div class="d-flex align-items-center text-muted small">
+                                <i class="fas fa-clock me-2"></i>
+                                @trip.DurationDays days
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-bold text-primary">$@trip.Price.ToString("N0")</span>
+                            <a asp-controller="Trip" asp-action="Details" asp-route-id="@trip.Id" class="btn btn-primary btn-sm">
+                                View Details <i class="fas fa-arrow-right ms-1"></i> 
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-plane fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No featured trips available at the moment.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="bg-light py-5 mb-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-4">Popular Destinations</h2>
+        <div class="row g-4">
+            @if (featuredDestinations != null)
+            {
+                @foreach (var destination in featuredDestinations)
+                {
+                    <div class="col-md-4">
+                        <a asp-controller="Trip" asp-action="Index" asp-route-search="@destination.City" class="text-decoration-none">
+                            <div class="card border-0 shadow-sm h-100">
+                                <img src="@(string.IsNullOrEmpty(destination.ImageUrl) ? "/images/default.jpg" : destination.ImageUrl)" class="card-img-top" alt="@destination.City" style="height: 180px; object-fit: cover;"/>
+                                <div class="card-body">
+                                    <h5 class="fw-bold">
+                                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                        @destination.City, @destination.Country
+                                    </h5>
+                                    <p class="text-muted small">@destination.Description</p>
+                                    <div class="d-flex gap-3 text-muted small">
+                                        <span><i class="fas fa-coins me-1"></i>@destination.Currency</span>
+                                        <span><i class="fas fa-language me-1"></i>@destination.Language</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="p-4">
+                <i class="fas fa-plane fa-2x text-primary mb-3"></i>
+                <h3 class="fw-bold">@(featuredTrips?.Count ?? 0)+</h3>
+                <p class="text-muted">Available Trips</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4">
+                <i class="fas fa-map-marker-alt fa-2x text-danger mb-3"></i>
+                <h3 class="fw-bold">@(featuredDestinations?.Count ?? 0)+</h3>
+                <p class="text-muted">Destinations</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4">
+                <i class="fas fa-users fa-2x text-success mb-3"></i>
+                <h3 class="fw-bold">1000+</h3>
+                <p class="text-muted">Happy Travelers</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4">
+                <i class="fas fa-star fa-2x text-warning mb-3"></i>
+                <h3 class="fw-bold">4.8</h3>
+                <p class="text-muted">Average Rating</p>
+            </div>
+        </div>
+    </div>
+</div>

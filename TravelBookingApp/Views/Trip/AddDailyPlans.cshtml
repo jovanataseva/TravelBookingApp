@@ -1,0 +1,83 @@
+﻿@model TravelBookingApp.Models.Trip
+
+@{
+    ViewData["Title"] = "Add Daily Plans";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+                <i class="fas fa-check-circle fa-lg"></i>
+                <div>
+                    <strong>@Model.Title</strong> was created successfully!
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">
+                    <i class="fas fa-map-marked-alt me-2 text-primary"></i>Day-by-Day Plans
+                </h3>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                    <i class="fas fa-forward me-1"></i>Skip for Now
+                </a>
+            </div>
+            
+            <form asp-action="AddDailyPlans" asp-route-id="@Model.Id" method="post">
+                @foreach (var dailyPlan in Model.DailyPlans.OrderBy(d => d.DayNumber))
+                {
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-light fw-bold">
+                            <span class="badge bg-primary me-2">Day @dailyPlan.DayNumber</span>
+                            of @Model.DurationDays
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="dailyPlanId" value="@dailyPlan.Id" />
+                            
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Title</label>
+                                    <input name="title" class="form-control" value="@dailyPlan.Title" placeholder="e.g. Arrival & City Tour" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Description</label>
+                                    <textarea name="description" class="form-control" rows="2" placeholder="Describe activities for this day...">@dailyPlan.Description</textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Meal Plan</label>
+                                    <select name="mealPlan" class="form-select">
+                                        <option value="NoMeals" selected="@(dailyPlan.MealPlan == MealPlanType.NoMeals)">No Meals</option>
+                                        <option value="BreakfastOnly" selected="@(dailyPlan.MealPlan == MealPlanType.BreakfastOnly)">Breakfast Only</option>
+                                        <option value="HalfBoard" selected="@(dailyPlan.MealPlan == MealPlanType.HalfBoard)">Half Board</option>
+                                        <option value="FullBoard" selected="@(dailyPlan.MealPlan == MealPlanType.FullBoard)">Full Board</option>
+                                        <option value="AllInclusive" selected="@(dailyPlan.MealPlan == MealPlanType.AllInclusive)">All Inclusive</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Accommodation</label>
+                                    <select name="accommodation" class="form-select">
+                                        <option value="Hotel" selected="@(dailyPlan.Accommodation == AccommodationType.Hotel)">
+                                            Hotel@(Model.Hotel != null ? $" ({Model.Hotel.Name})" : "")
+                                        </option>
+                                        <option value="InTransit" selected="@(dailyPlan.Accommodation == AccommodationType.InTransit)">
+                                            InTransit
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                
+                <div class="d-flex gap-2 justify-content-end mb-5">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary px-4">Skip for Now</a>
+                    <button type="submit" class="btn btn-primary px-5">
+                        <i class="fas fa-save me-2"></i>Save Daily Plans
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

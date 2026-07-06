@@ -1,0 +1,149 @@
+@model TravelBookingApp.Models.Trip
+
+@{
+    ViewData["Title"] = "Create Trip";
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4 gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+        <h3 class="fw-bold mb-0">Create New Trip</h3>
+    </div>
+    
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Title" class="form-label fw-bold"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TripCategoryId" class="form-label fw-bold">Trip Category</label>
+                        <select asp-for="TripCategoryId" class ="form-control" asp-items="ViewBag.TripCategoryId"></select>
+                        <span asp-validation-for="TripCategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe this trip..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ImageUrl" class="form-label">Image URL</label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="https://..."/>
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-calendar me-2 text-primary"></i>Dates & Pricing
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label asp-for="DepartureDate" class="form-label fw-bold"></label>
+                        <input asp-for="DepartureDate" type="date" class="form-control" />
+                        <span asp-validation-for="DepartureDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="ReturnDate" class="form-label fw-bold"></label>
+                        <input asp-for="ReturnDate" type="date" class="form-control" />
+                        <span asp-validation-for="ReturnDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Price" class="form-label fw-bold">Price per Person ($)</label>
+                        <input asp-for="Price" type="number" min="0" step="0.01" class="form-control" placeholder="0.00"/>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Capacity" class="form-label"></label>
+                        <input asp-for="Capacity" type="number" min="1" class="form-control" placeholder="20" />
+                        <span asp-validation-for="Capacity" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-list me-2 text-primary"></i>Details
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Includes</label>
+                        <div class="row g-2">
+                            @foreach (TripFeatures feature in ViewBag.Features)
+                            {
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="includes" value="@feature" id="feature-@feature" />
+                                        <label class="form-check-label" for="feature-@feature">@FeatureLabel(feature)</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div> 
+                    <div class="col-md-6">
+                        <label asp-for="HotelId" class="form-label fw-bold">Hotel (optional)</label>
+                        <select asp-for="HotelId" class="form-select" asp-items="ViewBag.HotelId">
+                            <option value="">No Hotel</option>
+                        </select>
+                        <span asp-validation-for="HotelId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="IsActive" />
+                            <label class="form-check-label fw-bold" asp-for="IsActive">Active</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="IsFeatured" />
+                            <label class="form-check-label fw-bold" asp-for="IsFeatured">Featured</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Destinations (optional)</label>
+                        <div class="border rounded p-3" style="max-height: 150px; overflow-y: auto; ">
+                            @foreach (var destination in ViewBag.Destinations)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="destinationIds" value="@destination.Id" id="dest-@destination.Id"/> 
+                                    <label class="form-check-label" for="dest-@destination.Id">@destination.City, @destination.Country</label>
+                                </div>
+                            } 
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 justify-content-end mb-5">
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5">
+                <i class="fas fa-save me-2"></i>Create Trip
+            </button>
+        </div>
+    </form>
+</div>
+
+@functions{
+    string FeatureLabel(TripFeatures feature) => feature switch
+    {
+        TripFeatures.AllMeals => "All Meals",
+        TripFeatures.AirportTransfer => "Airport Transfer",
+        TripFeatures.GuidedTours => "Guided Tours",
+        TripFeatures.TravelInsurance => "Travel Insurance",
+        TripFeatures.Flights => "Flights",
+        TripFeatures.Excursions => "Excursions",
+        _ => feature.ToString()
+    };
+}

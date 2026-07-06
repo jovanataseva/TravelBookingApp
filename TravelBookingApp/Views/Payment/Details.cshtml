@@ -1,0 +1,52 @@
+@model TravelBookingApp.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment Confirmation";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                    <h3 class="fw-bold mb-2">Payment Successful!</h3>
+                    <p class="text-muted mb-4">Your booking has been confirmed. We've sent the details to your email.</p>
+                    
+                    <div class="bg-light rounded p-4 text-start mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Trip</span>
+                            <strong>@Model.Booking?.Trip?.Title</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Amount Paid</span>
+                            <strong class="text-success">$@Model.Amount.ToString("N2")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Payment Method</span>
+                            <strong>$@Model.Method</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Transaction ID</span>
+                            <strong class="small">$@Model.TransactionId</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Date</span>
+                            <strong>$@Model.PaidAt.ToString("HH:mm")</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <a asp-controller="Booking" asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-eye me-1"></i>View Booking
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary w-100">
+                            <i class="fas fa-home me-1"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

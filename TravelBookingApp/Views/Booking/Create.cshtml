@@ -1,0 +1,104 @@
+@model TravelBookingApp.Models.Booking
+
+@{
+    ViewData["Title"] = "Book Trip";
+    var trip = ViewBag.Trip as TravelBookingApp.Models.Trip;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="d-flex align-items-center mb-4 gap-2">
+                <a asp-controller="Trip" asp-action="Details" asp-route-id="@trip?.Id" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h3 class="fw-bold mb-0">Book Your Trip</h3>
+            </div>
+            
+            @if (ViewBag.Trip != null)
+            {
+                <div class="card border-0 shadow-sm mb-4 bg-light">
+                    <div class="card-body d-flex gap-3 align-items-center">
+                        <img src="@(string.IsNullOrEmpty(trip.ImageUrl) ? "/images/default.jpg" : trip.ImageUrl)" 
+                             style="width: 80px; height: 60px; object-fit: cover; border-radius: 8px" alt="@trip.Title" />
+                        <div>
+                            <h6 class="fw-bold mb-0">@trip.Title</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>@trip.DepartureDate.ToString("dd MMM") - @trip.ReturnDate.ToString("dd MMM yyyy")
+                                <span class="mx-2">&middot;</span>
+                                <i class="fas fa-clock me-1"></i>@trip.DurationDays days
+                            </small>
+                            <div class="text-primary fw-bold">$@trip.Price.ToString("N0") per person</div>
+                        </div>
+                        <div class="ms-auto text-end">
+                            <span class="badge bg-success">@trip.AvailableSeats seats left</span>
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            
+            <div class="card border-0 shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Booking Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert-danger"></div>
+                        <input type="hidden" asp-for="TripId" />
+                        
+                        <div class="mb-3">
+                            <label asp-for="NumberOfPeople" class="control-label fw-bold">Number of People</label>
+                            <input asp-for="NumberOfPeople" class="form-control" type="number" min="1" max="@trip.AvailableSeats" placeholder="1"/>
+                            <span asp-validation-for="NumberOfPeople" class="text-danger small"></span>
+                            <div class="form-text">Maximum @trip?.AvailableSeats people allowed.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="ContactPhone" class="control-label fw-bold">Contact Phone</label>
+                            <input asp-for="ContactPhone" class="form-control" placeholder="070 123 456"/>
+                            <span asp-validation-for="ContactPhone" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label asp-for="ContactEmail" class="control-label fw-bold">Contact Email</label>
+                            <input asp-for="ContactEmail" class="form-control" placeholder="youremail@example.com" />
+                            <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                        </div>
+                        
+                        @if (trip != null)
+                        {
+                            <div class="alert alert-info d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-calculator me-2"></i>Estimated Total:</span>
+                                <strong class="fs-5" id="totalPrice">$@trip.Price.ToString("N0")</strong>
+                            </div>
+                        }
+                        
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">
+                            <i class="fas fa-check me-2"></i>Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pricePerPerson = @(trip?.Price ?? 0);
+    document.getElementById('NumberOfPeople').addEventListener('input', function (){
+        const total = (parseInt(this.value) || 0) * pricePerPerson;
+        document.getElementById('totalPrice').textContent = "$" + total.toString();
+    })
+    
+    document.getElementById('ContactPhone')?.addEventListener('input', function (e) {
+        let value = e.target.value.replace(/\D/g, '').slice(0,9);
+        e.target.value = value.replace(/(.{3})/g, '$1 ').trim();
+    })
+</script>
+
+

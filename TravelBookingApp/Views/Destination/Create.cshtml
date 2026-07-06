@@ -1,0 +1,137 @@
+@model TravelBookingApp.Models.Destination
+
+@{
+    ViewData["Title"] = "Create Destination";
+    var months = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4 gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+        <h3 class="fw-bold mb-0">Add New Destination</h3>
+    </div>
+    
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-map-marker-alt me-2 text-danger"></i>Basic Information
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="City" class="form-label fw-bold"></label>
+                        <input asp-for="City" class="form-control" placeholder="e.g. Paris" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Country" class="form-label fw-bold"></label>
+                        <input asp-for="Country" class="form-control" placeholder="e.g. France" />
+                        <span asp-validation-for="Country" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe this destination..."  ></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ImageUrl" class="form-label fw-bold">Image URL</label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-info-circle me-2 text-primary"></i>Details
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Climate</label>
+                        <select name="climate" class="form-select">
+                            @foreach (ClimateType climate in Enum.GetValues(typeof(ClimateType)))
+                            {
+                                <option value="@climate">@climate</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Best Time to Visit</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <select id="btvFrom" class="form-select">
+                                    @foreach (var month in months)
+                                    {
+                                        <option value="@month">@month</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <select id="btvTo" class="form-select">
+                                    @foreach (var month in months)
+                                    {
+                                        <option value="@month">@month</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <input type="hidden" asp-for="BestTimeToVisit" id="btvHidden" />
+                        <span asp-validation-for="BestTimeToVisit" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Currency" class="form-label fw-bold"></label>
+                        <input asp-for="Currency" class="form-control" placeholder="e.g. EUR" />
+                        <span asp-validation-for="Currency" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Language" class="form-label fw-bold"></label>
+                        <input asp-for="Language" class="form-control" placeholder="e.g. French" />
+                        <span asp-validation-for="Language" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check">
+                            <input asp-for="IsFeatured" class="form-check-input"/>
+                            <label asp-for="IsFeatured" class="form-check-label fw-bold">Featured</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 justify-content-end mb-5">
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5">
+                <i class="fas fa-save me-2"></i>Create Destination
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function updateBestTimeToVisit(){
+        const from = document.getElementById('btvFrom').value;
+        const to = document.getElementById('btvTo').value;
+        const hidden = document.getElementById('btvHidden');
+        
+        if(from && to){
+            hidden.value = from===to ? from : `${from} - ${to}`;
+        }
+        else if(from){
+            hidden.value = from;
+        }
+        else{
+            hidden.value = '';
+        }
+    }
+    
+    document.getElementById('btvFrom').addEventListener('change', updateBestTimeToVisit);
+    document.getElementById('btvTo').addEventListener('change', updateBestTimeToVisit);
+</script>
+
+

@@ -1,0 +1,111 @@
+@model TravelBookingApp.Models.Hotel
+
+@{
+    ViewData["Title"] = "Edit Hotel";
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4 gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+        <h3 class="fw-bold mb-0">Edit Hotel</h3>
+    </div>
+    
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-hotel me-2 text-primary"></i>Basic Information
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Name" class="form-label fw-bold"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Stars" class="form-label fw-bold"></label>
+                        <select asp-for="Stars" class="form-select" asp-items="Html.GetEnumSelectList<HotelStars>()"></select>
+                        <span asp-validation-for="Stars" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Address" class="form-label fw-bold"></label>
+                        <input asp-for="Address" class="form-control" placeholder="Street, City" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DestinationId" class="form-label fw-bold">Destination</label>
+                        <select asp-for="DestinationId" class ="form-select" asp-items="ViewBag.DestinationId"></select>
+                        <span asp-validation-for="DestinationId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe the hotel.."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ImageUrl" class="form-label fw-bold">Image URL</label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4"> 
+                        <label asp-for="PricePerNight" class="form-label fw-bold">Price per Night ($)</label>
+                        <input asp-for="PricePerNight" type="number" min="0" step="0.01" class="form-control" placeholder="0.00" />
+                        <span asp-validation-for="PricePerNight" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold fs-5">
+                <i class="fas fa-concierge-bell me-2 text-warning"></i>Amenities
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-2">
+                    @foreach (HotelAmenity amenity in ViewBag.AllAmenities)
+                    {
+                        var isSelected = ((List<HotelAmenity>)ViewBag.SelectedAmenities).Contains(amenity);
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="amenities" value="@amenity" id="amenity-@amenity" checked="@isSelected" />
+                                <label class="form-check-label" for="amenity-@amenity">@AmenityLabel(amenity)</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 justify-content-end mb-5">
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5">
+                <i class="fas fa-save me-2"></i>Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+@functions{
+
+    string AmenityLabel(HotelAmenity amenity) => amenity switch
+    {
+        HotelAmenity.FreeWiFi => "Free WiFi",
+        HotelAmenity.SwimmingPool => "Swimming Pool",
+        HotelAmenity.Spa => "Spa",
+        HotelAmenity.Gym => "Gym",
+        HotelAmenity.Restaurant => "Restaurant",
+        HotelAmenity.Bar => "Bar",
+        HotelAmenity.RoomService => "Room Service",
+        HotelAmenity.FreeParking => "Free Parking",
+        HotelAmenity.AirContitioning => "Air Contitioning",
+        HotelAmenity.BeachAccess => "Beach Access",
+        _ => amenity.ToString()
+    };
+
+}
+
+
